@@ -69,7 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         type: kind,
       });
       try {
-        await sendPushToUser(u.id, { title, body: "" });
+        await sendPushToUser(u.id, title, "");
       } catch (e) {
         console.error("Lunch push failed for", u.id, e);
       }

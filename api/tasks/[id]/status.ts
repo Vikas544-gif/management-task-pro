@@ -46,10 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       try {
-        await sendPushToUser(existing.assignedBy, {
-          title: "Task completed",
-          body: `${existing.title} — completed by ${me.name}`,
-        });
+        await sendPushToUser(existing.assignedBy, "Task completed", `${existing.title} — completed by ${me.name}`);
       } catch (e) {
         console.error("Push send failed (status completed):", e);
       }

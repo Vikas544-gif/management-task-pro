@@ -78,10 +78,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       try {
-        await sendPushToUser(assignedTo, {
-          title: "Task assigned to you",
-          body: `${updated?.title ?? "Task"} — assigned by ${me.name}`,
-        });
+        await sendPushToUser(assignedTo, "Task assigned to you", `${updated?.title ?? "Task"} — assigned by ${me.name}`);
       } catch (e) {
         console.error("Push send failed (reassign):", e);
       }
@@ -121,10 +118,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       try {
-        await sendPushToUser(existing.assignedBy, {
-          title: "Task completed",
-          body: `${existing.title} — completed by ${me.name}`,
-        });
+        await sendPushToUser(existing.assignedBy, "Task completed", `${existing.title} — completed by ${me.name}`);
       } catch (e) {
         console.error("Push send failed (completed):", e);
       }

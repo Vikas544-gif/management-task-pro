@@ -72,10 +72,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       try {
-        await sendPushToUser(assignedTo, {
-          title: "New task assigned",
-          body: `${title} — assigned by ${me.name}`,
-        });
+        await sendPushToUser(assignedTo, "New task assigned", `${title} — assigned by ${me.name}`);
       } catch (e) {
         console.error("Push send failed:", e);
       }
