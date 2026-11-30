@@ -1352,8 +1352,8 @@ export default function Team({ currentUser }: TeamProps) {
 
   const { data: allUsers = [], isLoading } = useListUsers();
   const { data: allTasks = [] } = useListTasks({});
-  const isMis = isAllCentersViewer(currentUser);
-  const isBoss = currentUser.department === "Management" || currentUser.role === "Boss";
+  const isMis = isAllCentersViewer(currentUser) && currentUser?.department !== "MIS"; // Director-only now
+  const isBoss = currentUser.department === "Management" || currentUser.role === "Boss" || currentUser.department === "MIS";
   // A Team Leader may add agents only to their OWN team: role is locked to Sales Agent
   // (no login), center to their own center, and the new agent reports to the TL. The
   // server enforces the same scope.
