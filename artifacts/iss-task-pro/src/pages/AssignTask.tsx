@@ -181,7 +181,7 @@ export default function AssignTask({ currentUser }: AssignTaskProps) {
     remark: "",
     sendEmail: true,
   });
-  const [success, setSuccess] = useState<{ title: string; assignee: string } | null>(null);
+  const [success, setSuccess] = useState<{ title: string; assignee: string; emailStatus?: string; emailError?: string } | null>(null);
   const [error, setError] = useState("");
 
   const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
@@ -222,6 +222,8 @@ export default function AssignTask({ currentUser }: AssignTaskProps) {
           setSuccess({
             title: task.title,
             assignee: assignee?.name ?? "Unassigned",
+            emailStatus: (task as any).emailStatus,
+            emailError: (task as any).emailError,
           });
           setForm({ title: "", description: "", assignedTo: "", dueDate: "", dueTime: "", priority: "medium", type: "daily", category: "", department: "", remark: "", sendEmail: true });
           setCompany("");
@@ -448,7 +450,10 @@ export default function AssignTask({ currentUser }: AssignTaskProps) {
             <div className="font-bold text-green-800 dark:text-green-300 text-sm">Task assigned!</div>
             <div className="text-green-700 dark:text-green-300 text-sm mt-0.5">
               "<span className="font-semibold">{success.title}</span>" — assigned to <span className="font-semibold">{success.assignee}</span>
-              {form.sendEmail && " · Email sent ✉"}
+              {success.emailStatus === "sent" && " · Email sent ✉"}
+              {success.emailStatus === "failed" && (
+                <span className="block text-amber-700 dark:text-amber-300 mt-1">⚠ Email NOT sent: {success.emailError || "unknown error"}</span>
+              )}
             </div>
             <button onClick={() => setSuccess(null)} className="mt-2 text-xs text-green-600 dark:text-green-300 underline">Dismiss</button>
           </div>
