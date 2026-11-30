@@ -15,8 +15,8 @@ interface MonitorProps {
 }
 
 export default function AssignmentMonitor({ currentUser }: MonitorProps) {
-  const isBoss = !!currentUser && (currentUser.department === "Management" || currentUser.role === "Boss");
-  const isMis = isAllCentersViewer(currentUser);
+  const isBoss = !!currentUser && (currentUser?.department === "Management" || currentUser?.role === "Boss" || currentUser?.department === "MIS"); // MIS counts as Boss-level
+  const isMis = isAllCentersViewer(currentUser) && currentUser?.department !== "MIS"; // Director-only now
   const isCenterHead = !!currentUser && currentUser.role === "Center Head";
   // Boss & MIS see every center; Center Heads are scoped to their own center.
   const seesAll = isBoss || isMis;
