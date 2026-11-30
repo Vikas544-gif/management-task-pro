@@ -7,7 +7,8 @@ import {
   attendance, categories, complianceCompanies, notifications,
   users, emailSettings, tasks, taskTransfers, holidays, pushSubscriptions,
 } from "../lib/schema.js";
-import { requireUser } from "../lib/auth.js";
+import { requireUser, signSession, setSessionCookie } from "../lib/auth.js";
+import * as D from "../lib/dapi.js";
 import { isBoss, isAllCentersViewer } from "../lib/scope.js";
 import { sendPushToUser } from "../lib/webPush.js";
 import { MIGRATION_STATEMENTS, SNAPSHOT_SQL } from "../lib/migrate.js";
@@ -20,11 +21,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
 
+  if (String(req.query.resource || "") === "healthz") return D.healthz(res);
+
   const me = requireUser(req, res);
   if (!me) return;
 
   const resourceRaw = String(req.query.resource || "");
   const resource = resourceRaw === "taskops" ? "tasks" : resourceRaw;
+
+  // Phase D routes
+  if (resourceRaw === "taskops" && ["summary", "by-user", "by-category", "recent"].includes(String(req.query.action || ""))) {
+    if (req.method !== "GET") return res.status(405).json({ message: "Method not allowed" });
+    return D.taskAggregates(me, String(req.query.action), res);
+  }
+  if (resource === "attendance") return D.attendanceRoute(me, req, res);
+  if (resource === "categories") return D.categoriesRoute(me, req, res);
+  if (resource === "complianceCompanies") return D.companiesRoute(me, req, res);
+  if (resource === "compliance") return D.complianceRoute(me, String(req.query.route || ""), req, res);
+  if (resource === "eod") return D.eodRoute(me, req, res);
+  if (resource === "sales-mtd") return D.salesMtdRoute(me, req, res);
+  if (resource === "agent-metrics") return D.agentMetricsRoute(me, req, res);
+  if (resource === "reports") return D.reportsRoute(me, String(req.query.route || ""), req, res);
+  if (resource === "force-relogin") {
+    return D.forceRelogin(me, req, res, (epoch) => setSessionCookie(res, signSession({ ...me, epoch })));
+  }
 
   // TASKS
   if (resource === "tasks") {
