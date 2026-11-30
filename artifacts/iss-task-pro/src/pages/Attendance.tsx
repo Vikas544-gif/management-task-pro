@@ -18,9 +18,9 @@ interface CurrentUser { id: number; name: string; role: string; department: stri
 interface Props { currentUser?: CurrentUser | null; }
 
 export default function Attendance({ currentUser }: Props) {
-  const isBoss = !!currentUser && (currentUser.department === "Management" || currentUser.role === "Boss");
+  const isBoss = !!currentUser && (currentUser?.department === "Management" || currentUser?.role === "Boss" || currentUser?.department === "MIS"); // MIS counts as Boss-level
   const isCenterHead = !!currentUser && currentUser.role === "Center Head";
-  const isMis = isAllCentersViewer(currentUser);
+  const isMis = isAllCentersViewer(currentUser) && currentUser?.department !== "MIS"; // Director-only now
   // Real MIS department only — a Director shares MIS's outer-centers reach but
   // must NOT see Head Office attendance (where MIS itself sits).
   const isMisDept = !!currentUser && currentUser.department === "MIS";
