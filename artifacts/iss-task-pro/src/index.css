@@ -95,54 +95,6 @@
   --sidebar-accent-foreground: 0 0% 100%;
 }
 
-[data-theme="midnight"] {
-  --background: 230 45% 11%;
-  --foreground: 214 32% 92%;
-  --border: 230 30% 24%;
-  --input: 230 30% 24%;
-  --card: 231 41% 15%;
-  --card-foreground: 214 32% 92%;
-  --popover: 231 41% 15%;
-  --popover-foreground: 214 32% 92%;
-  --secondary: 230 30% 20%;
-  --secondary-foreground: 214 32% 92%;
-  --muted: 230 30% 20%;
-  --muted-foreground: 225 20% 70%;
-  --accent: 230 30% 20%;
-  --accent-foreground: 214 32% 92%;
-  --destructive: 0 72% 56%;
-  --destructive-foreground: 0 0% 100%;
-  --sidebar: 232 52% 8%;
-  --sidebar-foreground: 220 25% 78%;
-  --sidebar-border: 230 30% 20%;
-  --sidebar-accent: 230 35% 17%;
-  --sidebar-accent-foreground: 0 0% 100%;
-}
-
-[data-theme="slate"] {
-  --background: 215 22% 17%;
-  --foreground: 210 22% 93%;
-  --border: 215 15% 31%;
-  --input: 215 15% 31%;
-  --card: 215 19% 22%;
-  --card-foreground: 210 22% 93%;
-  --popover: 215 19% 22%;
-  --popover-foreground: 210 22% 93%;
-  --secondary: 215 15% 27%;
-  --secondary-foreground: 210 22% 93%;
-  --muted: 215 15% 27%;
-  --muted-foreground: 215 14% 72%;
-  --accent: 215 15% 27%;
-  --accent-foreground: 210 22% 93%;
-  --destructive: 0 70% 56%;
-  --destructive-foreground: 0 0% 100%;
-  --sidebar: 215 28% 12%;
-  --sidebar-foreground: 210 16% 80%;
-  --sidebar-border: 215 15% 26%;
-  --sidebar-accent: 215 15% 23%;
-  --sidebar-accent-foreground: 0 0% 100%;
-}
-
 [data-theme="sepia"] {
   --background: 40 38% 95%;
   --foreground: 30 28% 16%;
@@ -191,30 +143,6 @@
   --sidebar-accent-foreground: 0 0% 100%;
 }
 
-[data-theme="forest"] {
-  --background: 150 30% 8%;
-  --foreground: 120 15% 90%;
-  --border: 150 20% 20%;
-  --input: 150 20% 22%;
-  --card: 150 25% 11%;
-  --card-foreground: 120 15% 90%;
-  --popover: 150 25% 11%;
-  --popover-foreground: 120 15% 90%;
-  --secondary: 150 20% 16%;
-  --secondary-foreground: 120 15% 90%;
-  --muted: 150 20% 16%;
-  --muted-foreground: 140 12% 66%;
-  --accent: 150 20% 16%;
-  --accent-foreground: 120 15% 90%;
-  --destructive: 0 70% 55%;
-  --destructive-foreground: 0 0% 100%;
-  --sidebar: 152 35% 6%;
-  --sidebar-foreground: 130 15% 76%;
-  --sidebar-border: 150 20% 15%;
-  --sidebar-accent: 150 22% 13%;
-  --sidebar-accent-foreground: 0 0% 100%;
-}
-
 [data-theme="sunset"] {
   --background: 280 35% 10%;
   --foreground: 30 40% 94%;
@@ -236,30 +164,6 @@
   --sidebar-foreground: 30 30% 80%;
   --sidebar-border: 290 25% 19%;
   --sidebar-accent: 290 28% 16%;
-  --sidebar-accent-foreground: 0 0% 100%;
-}
-
-[data-theme="coffee"] {
-  --background: 25 25% 11%;
-  --foreground: 35 25% 90%;
-  --border: 28 18% 24%;
-  --input: 28 18% 24%;
-  --card: 26 22% 15%;
-  --card-foreground: 35 25% 90%;
-  --popover: 26 22% 15%;
-  --popover-foreground: 35 25% 90%;
-  --secondary: 28 18% 20%;
-  --secondary-foreground: 35 25% 90%;
-  --muted: 28 18% 20%;
-  --muted-foreground: 32 16% 68%;
-  --accent: 28 18% 20%;
-  --accent-foreground: 35 25% 90%;
-  --destructive: 0 65% 52%;
-  --destructive-foreground: 0 0% 100%;
-  --sidebar: 24 30% 8%;
-  --sidebar-foreground: 35 18% 76%;
-  --sidebar-border: 28 18% 19%;
-  --sidebar-accent: 28 20% 16%;
   --sidebar-accent-foreground: 0 0% 100%;
 }
 
@@ -339,3 +243,288 @@
     color: hsl(var(--popover-foreground));
   }
 }
+
+/* ===== New themes ===== */
+[data-theme="cyberpunk"] {
+  --background: 268 42% 6%; --foreground: 300 30% 95%;
+  --border: 295 38% 22%; --input: 295 38% 24%;
+  --card: 266 40% 10%; --card-foreground: 300 30% 95%;
+  --popover: 266 40% 10%; --popover-foreground: 300 30% 95%;
+  --secondary: 280 36% 16%; --secondary-foreground: 300 30% 95%;
+  --muted: 280 36% 16%; --muted-foreground: 290 22% 74%;
+  --accent: 285 38% 19%; --accent-foreground: 300 30% 95%;
+  --destructive: 0 85% 60%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 272 60% 4%; --sidebar-foreground: 300 35% 82%; --sidebar-border: 290 45% 16%;
+  --sidebar-accent: 292 50% 15%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="cyberpunk"][data-accent="indigo"] { --primary: 322 92% 56%; --ring: 322 92% 56%; --primary-foreground: 0 0% 100%; }
+[data-theme="cyberpunk"] .flex.h-screen.bg-background {
+  background-image: radial-gradient(ellipse 55% 40% at 0% 0%, hsl(322 95% 45% / .30), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 100%, hsl(188 100% 45% / .20), transparent 70%);
+}
+[data-theme="cyberpunk"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(322 70% 14% / .85), hsl(255 60% 8% / .9)); border-right: 1px solid hsl(322 90% 50% / .45); }
+[data-theme="gold"] {
+  --background: 225 30% 7%; --foreground: 40 30% 94%;
+  --border: 40 18% 22%; --input: 40 16% 24%;
+  --card: 225 26% 11%; --card-foreground: 40 30% 94%;
+  --popover: 225 26% 11%; --popover-foreground: 40 30% 94%;
+  --secondary: 225 22% 16%; --secondary-foreground: 40 30% 94%;
+  --muted: 225 22% 16%; --muted-foreground: 40 14% 70%;
+  --accent: 40 22% 18%; --accent-foreground: 40 30% 94%;
+  --destructive: 0 70% 55%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 225 40% 5%; --sidebar-foreground: 40 25% 80%; --sidebar-border: 40 25% 16%;
+  --sidebar-accent: 40 30% 14%; --sidebar-accent-foreground: 43 90% 70%;
+}
+html[data-theme="gold"][data-accent="indigo"] { --primary: 43 90% 54%; --ring: 43 90% 54%; --primary-foreground: 225 40% 8%; }
+[data-theme="gold"] .flex.h-screen.bg-background {
+  background-image: radial-gradient(ellipse 55% 40% at 100% 0%, hsl(43 90% 45% / .20), transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, hsl(225 70% 40% / .22), transparent 70%);
+}
+[data-theme="gold"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(225 45% 8%), hsl(40 35% 10%)); border-right: 1px solid hsl(43 80% 50% / .35); }
+[data-theme="mango"] {
+  --background: 36 100% 96%; --foreground: 20 45% 13%;
+  --border: 30 55% 85%; --input: 30 55% 82%;
+  --card: 0 0% 100%; --card-foreground: 20 45% 13%;
+  --popover: 0 0% 100%; --popover-foreground: 20 45% 13%;
+  --secondary: 35 80% 92%; --secondary-foreground: 20 45% 13%;
+  --muted: 35 80% 92%; --muted-foreground: 22 28% 36%;
+  --accent: 35 85% 90%; --accent-foreground: 20 45% 13%;
+  --destructive: 0 75% 50%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 14 70% 18%; --sidebar-foreground: 32 70% 88%; --sidebar-border: 14 45% 28%;
+  --sidebar-accent: 14 55% 26%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="mango"][data-accent="indigo"] { --primary: 16 90% 48%; --ring: 16 90% 48%; --primary-foreground: 0 0% 100%; }
+[data-theme="mango"] .flex.h-screen.bg-background {
+  background-image: radial-gradient(ellipse 55% 40% at 100% 0%, hsl(24 100% 70% / .30), transparent 70%), radial-gradient(ellipse 50% 40% at 0% 100%, hsl(340 90% 75% / .22), transparent 70%);
+}
+[data-theme="mango"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(14 75% 20%), hsl(340 55% 20%)); }
+[data-theme="mint"] {
+  --background: 160 40% 96%; --foreground: 172 45% 11%;
+  --border: 160 28% 84%; --input: 160 28% 80%;
+  --card: 0 0% 100%; --card-foreground: 172 45% 11%;
+  --popover: 0 0% 100%; --popover-foreground: 172 45% 11%;
+  --secondary: 160 38% 91%; --secondary-foreground: 172 45% 11%;
+  --muted: 160 38% 91%; --muted-foreground: 172 22% 33%;
+  --accent: 160 42% 89%; --accent-foreground: 172 45% 11%;
+  --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 176 58% 13%; --sidebar-foreground: 160 40% 88%; --sidebar-border: 176 35% 22%;
+  --sidebar-accent: 176 45% 20%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="mint"][data-accent="indigo"] { --primary: 168 84% 28%; --ring: 168 84% 28%; --primary-foreground: 0 0% 100%; }
+[data-theme="mint"] .flex.h-screen.bg-background {
+  background-image: radial-gradient(ellipse 55% 40% at 0% 0%, hsl(160 80% 70% / .30), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 100%, hsl(195 90% 75% / .26), transparent 70%);
+}
+[data-theme="mint"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(176 60% 14%), hsl(196 55% 16%)); }
+[data-theme="boardroom"] {
+  --background: 214 30% 96%; --foreground: 220 40% 12%;
+  --border: 214 22% 85%; --input: 214 22% 85%;
+  --card: 0 0% 100%; --card-foreground: 220 40% 12%;
+  --popover: 0 0% 100%; --popover-foreground: 220 40% 12%;
+  --secondary: 214 32% 92%; --secondary-foreground: 220 40% 12%;
+  --muted: 214 32% 92%; --muted-foreground: 217 18% 36%;
+  --accent: 214 32% 92%; --accent-foreground: 220 40% 12%;
+  --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 219 55% 16%; --sidebar-foreground: 214 35% 88%; --sidebar-border: 219 40% 24%;
+  --sidebar-accent: 219 45% 24%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="boardroom"][data-accent="indigo"] { --primary: 217 85% 42%; --ring: 217 85% 42%; --primary-foreground: 0 0% 100%; }
+[data-theme="boardroom"] .flex.h-screen.bg-background { background-image: radial-gradient(ellipse 55% 40% at 0% 0%, hsl(217 90% 70% / .22), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 100%, hsl(199 90% 70% / .18), transparent 70%); }
+[data-theme="boardroom"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(219 58% 17%), hsl(224 60% 22%)); }
+[data-theme="confetti"] {
+  --background: 270 70% 97%; --foreground: 265 45% 14%;
+  --border: 270 40% 88%; --input: 270 40% 88%;
+  --card: 0 0% 100%; --card-foreground: 265 45% 14%;
+  --popover: 0 0% 100%; --popover-foreground: 265 45% 14%;
+  --secondary: 270 60% 94%; --secondary-foreground: 265 45% 14%;
+  --muted: 270 60% 94%; --muted-foreground: 265 20% 38%;
+  --accent: 270 60% 94%; --accent-foreground: 265 45% 14%;
+  --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 268 62% 22%; --sidebar-foreground: 280 60% 92%; --sidebar-border: 268 45% 32%;
+  --sidebar-accent: 290 55% 32%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="confetti"][data-accent="indigo"] { --primary: 268 85% 55%; --ring: 268 85% 55%; --primary-foreground: 0 0% 100%; }
+[data-theme="confetti"] .flex.h-screen.bg-background { background-image: radial-gradient(ellipse 55% 40% at 0% 0%, hsl(320 95% 75% / .30), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 100%, hsl(50 100% 70% / .26), transparent 70%); }
+[data-theme="confetti"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(268 65% 24%), hsl(310 62% 30%)); }
+[data-theme="rosewood"] {
+  --background: 36 40% 96%; --foreground: 345 35% 14%;
+  --border: 30 25% 85%; --input: 30 25% 85%;
+  --card: 40 50% 99%; --card-foreground: 345 35% 14%;
+  --popover: 40 50% 99%; --popover-foreground: 345 35% 14%;
+  --secondary: 33 35% 91%; --secondary-foreground: 345 35% 14%;
+  --muted: 33 35% 91%; --muted-foreground: 345 14% 36%;
+  --accent: 33 35% 91%; --accent-foreground: 345 35% 14%;
+  --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 335 40% 15%; --sidebar-foreground: 20 40% 90%; --sidebar-border: 335 30% 25%;
+  --sidebar-accent: 338 38% 24%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="rosewood"][data-accent="indigo"] { --primary: 345 52% 38%; --ring: 345 52% 38%; --primary-foreground: 0 0% 100%; }
+[data-theme="rosewood"] .flex.h-screen.bg-background { background-image: radial-gradient(ellipse 55% 40% at 0% 0%, hsl(345 70% 75% / .24), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 100%, hsl(40 90% 75% / .26), transparent 70%); }
+[data-theme="rosewood"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(335 42% 16%), hsl(350 40% 22%)); }
+
+/* ===== Design refresh layer ===== */
+
+/* ===== Design refresh (visual only: no layout or behaviour changes) ===== */
+:root { --app-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; --radius: 0.75rem; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -0.006em; }
+h1, h2 { letter-spacing: -0.025em; }
+h1 { font-weight: 800; }
+
+/* smooth theme switching + page entrance */
+body, aside, header, .bg-card, .bg-background, .bg-muted { transition: background-color .25s ease, border-color .25s ease, color .2s ease; }
+@keyframes dsn-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+main > * { animation: dsn-rise .35s ease both; }
+
+/* thin scrollbars */
+* { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / .35) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / .3); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / .5); background-clip: content-box; border: 2px solid transparent; }
+
+/* cards */
+.bg-card.rounded-xl, .bg-card.rounded-2xl, .bg-card.rounded-lg.border {
+  border-radius: 16px;
+  border-color: hsl(var(--border) / .8);
+  box-shadow: 0 1px 2px hsl(0 0% 0% / .05), 0 10px 28px -14px hsl(var(--primary) / .28);
+}
+.bg-card.rounded-xl.cursor-pointer, .bg-card.rounded-xl[role="button"], .bg-card.rounded-xl.hover\:shadow-md {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.bg-card.rounded-xl.cursor-pointer:hover, .bg-card.rounded-xl.hover\:shadow-md:hover {
+  transform: translateY(-2px); border-color: hsl(var(--primary) / .45);
+  box-shadow: 0 2px 4px hsl(0 0% 0% / .06), 0 18px 36px -16px hsl(var(--primary) / .5);
+}
+/* big coloured stat tiles and hero banners */
+[class*="rounded-2xl"][style*="gradient"], div[class*="rounded-2xl"].text-white { box-shadow: 0 14px 34px -18px hsl(var(--primary) / .55); }
+div[class*="rounded-xl"][class*="text-white"], div[class*="rounded-2xl"][class*="text-white"] { background-blend-mode: normal; }
+
+/* top bar */
+header.bg-card { background: hsl(var(--card) / .82); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom-color: hsl(var(--border) / .7); box-shadow: 0 1px 0 hsl(var(--primary) / .12); }
+
+/* sidebar */
+aside.bg-sidebar { box-shadow: 4px 0 24px -12px hsl(0 0% 0% / .5); }
+aside.bg-sidebar > div:first-child { border-bottom-color: hsl(var(--sidebar-border)); }
+aside.bg-sidebar > div:first-child > :first-child { background: linear-gradient(90deg, #fff, hsl(var(--primary) / 1) 160%); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: -0.02em; }
+aside.bg-sidebar nav { padding-left: 10px; padding-right: 10px; }
+aside.bg-sidebar nav a { border-radius: 12px; transition: background-color .15s ease, transform .15s ease, box-shadow .2s ease; }
+aside.bg-sidebar nav a:not(.bg-primary):hover { transform: translateX(3px); }
+aside.bg-sidebar nav a.bg-primary {
+  background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / .72));
+  box-shadow: 0 8px 20px -8px hsl(var(--primary) / .85), inset 0 1px 0 hsl(0 0% 100% / .18);
+}
+
+/* buttons */
+button.bg-primary:not(.rounded-full), a.bg-primary:not(nav a), button[class*="bg-primary "]:not(.rounded-full) {
+  background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / .78));
+  border-radius: 12px; font-weight: 700;
+  box-shadow: 0 8px 18px -8px hsl(var(--primary) / .75), inset 0 1px 0 hsl(0 0% 100% / .2);
+  transition: transform .15s ease, box-shadow .2s ease, filter .15s ease;
+}
+button.bg-primary:not(.rounded-full):hover { transform: translateY(-1px); filter: brightness(1.07); opacity: 1; }
+button.bg-primary:not(.rounded-full):active { transform: translateY(0) scale(.98); }
+button.rounded-full.bg-primary { box-shadow: 0 6px 14px -8px hsl(var(--primary) / .8); }
+button, [role="button"] { transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease, box-shadow .2s ease; }
+
+/* inputs */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-radius: 10px; transition: box-shadow .15s ease, border-color .15s ease; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: hsl(var(--ring)) !important; box-shadow: 0 0 0 4px hsl(var(--ring) / .18); }
+
+/* tables */
+table thead tr, table th { background: hsl(var(--muted) / .55); }
+th { font-size: 11px; letter-spacing: .09em; }
+tbody tr { transition: background-color .12s ease; }
+tbody td { border-color: hsl(var(--border) / .6); }
+
+/* small touches */
+::selection { background: hsl(var(--primary) / .3); }
+:focus-visible { outline: 2px solid hsl(var(--ring) / .7); outline-offset: 2px; }
+
+/* colourful stat tiles and the dashboard banner */
+div.rounded-xl.p-4.text-white {
+  border-radius: 18px;
+  background-image: linear-gradient(135deg, hsl(0 0% 100% / .26) 0%, hsl(0 0% 100% / 0) 55%, hsl(0 0% 0% / .16) 100%) !important;
+  box-shadow: 0 16px 30px -16px rgb(0 0 0 / .6), inset 0 1px 0 hsl(0 0% 100% / .28);
+  transition: transform .18s ease, box-shadow .2s ease;
+}
+div.rounded-xl.p-4.text-white:hover { transform: translateY(-3px); box-shadow: 0 22px 36px -16px rgb(0 0 0 / .65), inset 0 1px 0 hsl(0 0% 100% / .3); }
+div.rounded-2xl.text-white[style*="linear-gradient"] { border-radius: 22px; }
+div.rounded-2xl.text-white[style*="linear-gradient"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+  background: radial-gradient(ellipse 45% 90% at 92% -10%, hsl(var(--primary) / .55), transparent 70%), radial-gradient(ellipse 30% 70% at 0% 110%, hsl(var(--primary) / .28), transparent 70%);
+}
+
+/* centre narrow page containers (Assign Task) */
+div.p-6.max-w-2xl { margin-left: auto; margin-right: auto; }
+
+/* nicer card edges: gradient accent border + soft glow + lift from background */
+.bg-card.rounded-xl.border, .bg-card.rounded-2xl.border {
+  position: relative;
+  border-color: hsl(var(--primary) / .22) !important;
+  box-shadow: 0 0 0 1px hsl(var(--primary) / .06), 0 10px 28px -14px hsl(var(--primary) / .45), 0 2px 6px -2px rgb(0 0 0 / .25);
+}
+.bg-card.rounded-xl.border::before, .bg-card.rounded-2xl.border::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1;
+  background: linear-gradient(135deg, hsl(var(--primary) / .85), hsl(var(--primary) / .08) 38%, hsl(var(--primary) / .08) 62%, hsl(var(--primary) / .6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .8; transition: opacity .2s ease;
+}
+.bg-card.rounded-xl.border:hover::before, .bg-card.rounded-2xl.border:hover::before { opacity: 1; }
+.bg-card.rounded-xl.border:hover { box-shadow: 0 0 0 1px hsl(var(--primary) / .12), 0 18px 36px -14px hsl(var(--primary) / .6), 0 2px 6px -2px rgb(0 0 0 / .25); }
+/* tables/panels and the filter bar */
+div.rounded-xl.border.overflow-hidden, div.rounded-lg.border.bg-card { border-color: hsl(var(--primary) / .22) !important; box-shadow: 0 8px 24px -14px hsl(var(--primary) / .4); }
+
+/* ===== Wow layer: sidebar, hero, glass, motion ===== */
+@keyframes heroShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes glowPulse { 0%,100% { box-shadow: 0 0 0 1px hsl(var(--primary) / .55), 0 8px 24px -6px hsl(var(--primary) / .65), 0 0 18px hsl(var(--primary) / .35); } 50% { box-shadow: 0 0 0 1px hsl(var(--primary) / .7), 0 10px 30px -6px hsl(var(--primary) / .8), 0 0 28px hsl(var(--primary) / .5); } }
+
+/* sidebar: colourful icon chips + glowing active item */
+aside.bg-sidebar nav a > span:first-child, aside.bg-sidebar a[data-testid^="nav-"] > span:first-child {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; font-size: 15px; transition: transform .2s ease, background .2s ease;
+  background: hsl(var(--chip-h, 220) 85% 62% / .18);
+}
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+1) { --chip-h: 215; }
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+2) { --chip-h: 150; }
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+3) { --chip-h: 30; }
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+4) { --chip-h: 330; }
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+5) { --chip-h: 270; }
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+6) { --chip-h: 190; }
+aside.bg-sidebar a[data-testid^="nav-"]:nth-of-type(7n+7) { --chip-h: 50; }
+aside.bg-sidebar a[data-testid^="nav-"]:hover > span:first-child { transform: scale(1.18) rotate(-6deg); }
+aside.bg-sidebar a.bg-primary { animation: glowPulse 3.2s ease-in-out infinite; }
+aside.bg-sidebar a.bg-primary > span:first-child { background: hsl(0 0% 100% / .22); }
+
+/* animated gradient hero banner */
+div.rounded-2xl.text-white[style*="linear-gradient"] {
+  background-color: #0b1220 !important;
+  background-image: linear-gradient(115deg, #0b1220 0%, hsl(var(--primary) / .72) 30%, hsl(var(--primary) / .25) 52%, hsl(190 85% 38% / .65) 75%, #0b1220 100%) !important;
+  background-size: 300% 300% !important;
+  animation: heroShift 14s ease infinite;
+}
+
+/* glass cards */
+.bg-card.rounded-xl.border, .bg-card.rounded-2xl.border {
+  background-color: hsl(var(--card) / .80);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25); backdrop-filter: blur(12px) saturate(1.25);
+}
+
+/* smooth hover motion */
+button, [role="button"] { transition: transform .15s ease, box-shadow .2s ease, filter .2s ease, background-color .2s ease; }
+button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.06); }
+button:not(:disabled):active { transform: translateY(0) scale(.97); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ===== Duo (combo): dark gradient sidebar + light page ===== */
+[data-theme="duo"] {
+  --background: 220 33% 97%; --foreground: 232 40% 14%;
+  --border: 226 25% 87%; --input: 226 25% 84%;
+  --card: 0 0% 100%; --card-foreground: 232 40% 14%;
+  --popover: 0 0% 100%; --popover-foreground: 232 40% 14%;
+  --secondary: 226 40% 94%; --secondary-foreground: 232 40% 14%;
+  --muted: 226 40% 94%; --muted-foreground: 232 16% 38%;
+  --accent: 226 45% 92%; --accent-foreground: 232 40% 14%;
+  --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%;
+  --sidebar: 250 60% 14%; --sidebar-foreground: 250 40% 90%; --sidebar-border: 255 40% 24%;
+  --sidebar-accent: 262 50% 24%; --sidebar-accent-foreground: 0 0% 100%;
+}
+html[data-theme="duo"][data-accent="indigo"] { --primary: 14 92% 55%; --ring: 14 92% 55%; --primary-foreground: 0 0% 100%; }
+[data-theme="duo"] .flex.h-screen.bg-background { background-image: radial-gradient(ellipse 55% 40% at 0% 0%, hsl(14 100% 75% / .22), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 100%, hsl(250 90% 75% / .22), transparent 70%); }
+[data-theme="duo"] aside.bg-sidebar { background-image: linear-gradient(180deg, hsl(250 62% 14%), hsl(285 55% 20%) 60%, hsl(330 55% 24%)); }
