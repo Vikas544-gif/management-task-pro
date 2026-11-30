@@ -408,9 +408,9 @@ function CenterConsolidated({
 }
 
 export default function Eod({ currentUser }: Props) {
-  const isBoss = !!currentUser && (currentUser.department === "Management" || currentUser.role === "Boss");
+  const isBoss = !!currentUser && (currentUser?.department === "Management" || currentUser?.role === "Boss" || currentUser?.department === "MIS"); // MIS counts as Boss-level
   const isCenterHead = !!currentUser && currentUser.role === "Center Head";
-  const isMis = isAllCentersViewer(currentUser);
+  const isMis = isAllCentersViewer(currentUser) && currentUser?.department !== "MIS"; // Director-only now
   const isTl = !!currentUser && currentUser.role === "Team Leader";
   const seesAll = isBoss || isMis;
   // Both Team Leaders and Center Heads manage a team, so both fill their own EOD.
