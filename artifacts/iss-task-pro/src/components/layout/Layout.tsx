@@ -1,6 +1,7 @@
 import Sidebar from "./Sidebar";
 import NotificationBell from "./NotificationBell";
 import ProfileMenu from "./ProfileMenu";
+import PushBanner from "./PushBanner";
 import { useDesktopNotif } from "@/hooks/use-desktop-notif";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 
@@ -83,6 +84,7 @@ export default function Layout({ children, user, onLogout }: LayoutProps) {
             <ProfileMenu user={user} onLogout={onLogout} />
           </header>
         )}
+        {user && <PushBanner userId={user.id} />}
         <main className="flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
