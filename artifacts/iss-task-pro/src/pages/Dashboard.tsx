@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
 import type { DateRange } from "react-day-picker";
 import { useQueryClient } from "@tanstack/react-query";
-import { useListTasks, useListUsers, useListAttendance, useGenerateMyDailyTasks, getListTasksQueryKey, getGetTaskSummaryQueryKey } from "@workspace/api-client-react";
-import { buildHierarchySet, buildAbsenceSet, isTaskHiddenByAbsence, cn, isAllCentersViewer, resolveAllowedCenters, isNonWorkingDayFor, nonWorkingDayLabel } from "@/lib/utils";
+import { useListTasks, useListUsers, useListAttendance, useGenerateMyDailyTasks, useUpdateTaskStatus, getListTasksQueryKey, getGetTaskSummaryQueryKey } from "@workspace/api-client-react";
+import { buildHierarchySet, buildAbsenceSet, isTaskHiddenByAbsence, cn, isAllCentersViewer, resolveAllowedCenters, isNonWorkingDayFor, nonWorkingDayLabel, canDoTask } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -61,14 +61,21 @@ export default function Dashboard({ currentUser }: DashboardProps) {
   // Sort direction for the Assigned To (name) column (A→Z / Z→A), matching the Team page.
   const [nameSort, setNameSort] = useState<"az" | "za">("az");
 
-  const openDetail = (s: "pending" | "inProgress" | "done" | "all") => {
+  // Optional extra narrowing for the popup (chart/card clicked): label + predicate.
+  type DetailExtra = { label: string; fn: (t: any) => boolean };
+  const [detailExtra, setDetailExtra] = useState<DetailExtra | null>(null);
+  const openDetail = (s: "pending" | "inProgress" | "done" | "all", extra?: DetailExtra) => {
     setDetailPerson("all");
+    setDetailExtra(extra ?? null);
     setDetailStatus(s);
   };
   const closeDetail = () => {
     setDetailStatus(null);
+    setDetailExtra(null);
     setDetailPerson("all");
   };
+  const statusKey = (name: string): "pending" | "inProgress" | "done" =>
+    name === "Done" || name === "Completed" ? "done" : name === "In Progress" || name === "Ongoing" ? "inProgress" : "pending";
 
   const { data: allTasks = [] } = useListTasks({});
   const { data: users = [] } = useListUsers();
@@ -110,6 +117,20 @@ export default function Dashboard({ currentUser }: DashboardProps) {
   // generate their own daily tasks on demand — idempotent, own tasks only.
   const isOffDayToday = !!me && isNonWorkingDayFor(me, istDate);
   const qc = useQueryClient();
+  const updateStatus = useUpdateTaskStatus();
+  const [markingId, setMarkingId] = useState<number | null>(null);
+  const markDone = (id: number, title: string) => {
+    setMarkingId(id);
+    updateStatus.mutate({ id, data: { status: "done" } }, {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: getListTasksQueryKey() });
+        qc.invalidateQueries({ queryKey: getGetTaskSummaryQueryKey() });
+        toast({ title: "Marked done", description: title });
+      },
+      onError: () => toast({ title: "Could not mark done", description: "You may not have permission for this task.", variant: "destructive" }),
+      onSettled: () => setMarkingId(null),
+    });
+  };
   const { toast } = useToast();
   const generateMyDaily = useGenerateMyDailyTasks({
     mutation: {
@@ -570,11 +591,11 @@ export default function Dashboard({ currentUser }: DashboardProps) {
           <div className="text-xs font-semibold mt-1 flex items-center gap-1">📋 Total Tasks</div>
           <div className="text-xs opacity-75 mt-0.5">{deptLabel || "All Depts"} · Click to view ›</div>
         </button>
-        <div className="rounded-xl p-4 text-white" style={{ background: "#1e293b" }}>
+        <button type="button" onClick={() => openDetail("done")} className="text-left rounded-xl p-4 text-white hover:brightness-110 hover:-translate-y-0.5 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/60" style={{ background: "#1e293b" }}>
           <div className="text-3xl font-black text-red-400">{doneRate}%</div>
           <div className="text-xs font-semibold mt-1 flex items-center gap-1">📊 Done Rate</div>
-          <div className="text-xs opacity-75 mt-0.5">Completion rate</div>
-        </div>
+          <div className="text-xs opacity-75 mt-0.5">Completed tasks · Click to view ›</div>
+        </button>
       </div>
 
       {/* Daily / Weekly / Monthly task analytics */}
@@ -592,10 +613,12 @@ export default function Dashboard({ currentUser }: DashboardProps) {
       </div>
       <div className="grid grid-cols-3 gap-3">
         {typeStats.map((s) => (
-          <button
+          <div
             key={s.ty}
-            type="button"
-            onClick={() => setTypeFilter((prev) => (prev === s.ty ? "all" : (s.ty as typeof typeFilter)))}
+            role="button"
+            tabIndex={0}
+            onClick={() => openDetail("all", { label: `${s.label} Tasks`, fn: (t) => t.type === s.ty })}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail("all", { label: `${s.label} Tasks`, fn: (t) => t.type === s.ty }); } }}
             className={`text-left bg-card rounded-xl border shadow-sm p-4 transition cursor-pointer hover:shadow-md ${typeFilter === s.ty ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
           >
             <div className="flex items-center justify-between">
@@ -612,7 +635,17 @@ export default function Dashboard({ currentUser }: DashboardProps) {
             <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
               <div className="h-full bg-primary transition-all" style={{ width: `${s.rate}%` }} />
             </div>
-          </button>
+            <div className="mt-2 flex items-center justify-between text-[11px]">
+              <span className="text-muted-foreground">Click to view ›</span>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setTypeFilter((prev) => (prev === s.ty ? "all" : (s.ty as typeof typeFilter))); }}
+                className="font-semibold text-primary hover:underline"
+              >
+                {typeFilter === s.ty ? "Clear filter ✕" : "Filter dashboard"}
+              </button>
+            </div>
+          </div>
         ))}
       </div>
 
@@ -621,7 +654,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
         <div className="bg-card rounded-xl border border-border shadow-sm p-4">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1">📅 Daily Completion Trend ({periodLabel})</div>
           <ResponsiveContainer width="100%" height={140}>
-            <LineChart data={dailyTrend}>
+            <LineChart data={dailyTrend} style={{ cursor: "pointer" }} onClick={(e: any) => { const d = e?.activePayload?.[0]?.payload; if (d) openDetail("all", { label: `Due ${d.label}`, fn: (t) => taskDateOf(t) === d.date }); }}>
               <XAxis dataKey="label" tick={{ fontSize: 9 }} tickLine={false} />
               <YAxis tick={{ fontSize: 9 }} axisLine={false} tickLine={false} />
               <Tooltip />
@@ -637,7 +670,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
           {statusDist.length > 0 ? (
             <ResponsiveContainer width="100%" height={140}>
               <PieChart>
-                <Pie data={statusDist} dataKey="value" cx="50%" cy="50%" innerRadius={35} outerRadius={55}>
+                <Pie data={statusDist} dataKey="value" cx="50%" cy="50%" innerRadius={35} outerRadius={55} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail(statusKey(d?.name ?? ""))}>
                   {statusDist.map((s, i) => <Cell key={i} fill={s.fill} />)}
                 </Pie>
                 <Tooltip />
@@ -656,7 +689,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
               <XAxis dataKey="name" tick={{ fontSize: 9 }} tickLine={false} />
               <YAxis tick={{ fontSize: 9 }} axisLine={false} tickLine={false} />
               <Tooltip />
-              <Bar dataKey="count" fill="#ef4444" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="count" fill="#ef4444" radius={[3, 3, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => { const pr = String(d?.name ?? "").toLowerCase(); openDetail("all", { label: `${d?.name} priority`, fn: (t) => t.priority === pr }); }} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -668,8 +701,8 @@ export default function Dashboard({ currentUser }: DashboardProps) {
               <XAxis dataKey="label" tick={{ fontSize: 9 }} tickLine={false} />
               <YAxis tick={{ fontSize: 9 }} axisLine={false} tickLine={false} />
               <Tooltip />
-              <Bar dataKey="Done" fill="#10b981" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="Pending" fill="#ef4444" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="Done" fill="#10b981" radius={[2, 2, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail("done", { label: `Done ${d?.label}`, fn: (t) => taskDateOf(t) === d?.date }) } />
+              <Bar dataKey="Pending" fill="#ef4444" radius={[2, 2, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail("pending", { label: `Pending ${d?.label}`, fn: (t) => taskDateOf(t) === d?.date }) } />
               <Legend iconSize={8} wrapperStyle={{ fontSize: 9 }} />
             </BarChart>
           </ResponsiveContainer>
@@ -681,7 +714,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
         <div className="bg-card rounded-xl border border-border shadow-sm p-4">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1">🎯 Monthly Goal Progress</div>
           <ResponsiveContainer width="100%" height={160}>
-            <LineChart data={monthlyGoal.filter((_, i) => monthlyGoal.length <= 14 || i % 3 === 0)}>
+            <LineChart data={monthlyGoal.filter((_, i) => monthlyGoal.length <= 14 || i % 3 === 0)} style={{ cursor: "pointer" }} onClick={() => openDetail("done")}>
               <XAxis dataKey="day" tick={{ fontSize: 9 }} tickLine={false} />
               <YAxis tick={{ fontSize: 9 }} axisLine={false} tickLine={false} />
               <Tooltip />
@@ -700,7 +733,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
                 <XAxis dataKey="cat" tick={{ fontSize: 9 }} tickLine={false} />
                 <YAxis tick={{ fontSize: 9 }} axisLine={false} tickLine={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="count" fill="#6366f1" radius={[3, 3, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail("all", { label: `${d?.cat}`, fn: (t) => (t.category ?? "Other") === d?.cat }) } />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -713,7 +746,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
       <div className="bg-card rounded-xl border border-border shadow-sm p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">📊 Daily Status Tracker — Completed / Ongoing / Pending ({periodLabel})</div>
-          <div className="text-xs text-muted-foreground">Per day · follows filters above</div>
+          <div className="text-xs text-muted-foreground">Per day · follows filters above · click a bar to view tasks</div>
         </div>
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={dailyStatusTrend} barGap={2} barCategoryGap="20%" margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
@@ -721,9 +754,9 @@ export default function Dashboard({ currentUser }: DashboardProps) {
             <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip />
             <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="Completed" fill="#10b981" radius={[2, 2, 0, 0]} />
-            <Bar dataKey="Ongoing" fill="#f59e0b" radius={[2, 2, 0, 0]} />
-            <Bar dataKey="Pending" fill="#ef4444" radius={[2, 2, 0, 0]} />
+            <Bar dataKey="Completed" fill="#10b981" radius={[2, 2, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail("done", { label: `${d?.label}`, fn: (t) => taskDateOf(t) === d?.date }) } />
+            <Bar dataKey="Ongoing" fill="#f59e0b" radius={[2, 2, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail("inProgress", { label: `${d?.label}`, fn: (t) => taskDateOf(t) === d?.date }) } />
+            <Bar dataKey="Pending" fill="#ef4444" radius={[2, 2, 0, 0]} style={{ cursor: "pointer" }} onClick={(d: any) => openDetail("pending", { label: `${d?.label}`, fn: (t) => taskDateOf(t) === d?.date }) } />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -736,7 +769,8 @@ export default function Dashboard({ currentUser }: DashboardProps) {
           done: { title: "Completed Tasks", icon: "✓" },
           all: { title: "All Tasks", icon: "📋" },
         };
-        const baseList = detailStatus === "all" ? tasks : tasks.filter((t) => t.status === detailStatus);
+        const statusList = detailStatus === "all" ? tasks : tasks.filter((t) => t.status === detailStatus);
+        const baseList = detailExtra ? statusList.filter(detailExtra.fn) : statusList;
         // Build per-person chips (name + count) from the current status list
         const peopleMap = new Map<number | "none", { id: number | "none"; name: string; count: number }>();
         for (const t of baseList) {
@@ -774,7 +808,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-border">
                 <h2 className="text-base font-extrabold text-foreground flex items-center gap-2">
-                  <span>{meta[detailStatus].icon}</span> {meta[detailStatus].title}
+                  <span>{meta[detailStatus].icon}</span> {meta[detailStatus].title}{detailExtra ? ` · ${detailExtra.label}` : ""}
                   <span className="text-xs font-semibold text-muted-foreground">({list.length})</span>
                 </h2>
                 <button
@@ -838,6 +872,7 @@ export default function Dashboard({ currentUser }: DashboardProps) {
                         </th>
                         <th className="text-left px-4 py-2 font-semibold">Status</th>
                         <th className="text-left px-4 py-2 font-semibold">Due</th>
+                        <th className="text-left px-4 py-2 font-semibold">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -856,6 +891,21 @@ export default function Dashboard({ currentUser }: DashboardProps) {
                             </span>
                           </td>
                           <td className="px-4 py-2.5 text-xs text-muted-foreground">{t.dueDate || "—"}</td>
+                          <td className="px-4 py-2.5">
+                            {t.status !== "done" && currentUser && canDoTask(currentUser, t as any, users as any) ? (
+                              <button
+                                type="button"
+                                disabled={markingId === t.id}
+                                onClick={() => markDone(t.id, t.title)}
+                                className="px-2.5 py-1 rounded-md text-xs font-semibold bg-green-600 text-white hover:bg-green-700 disabled:opacity-60"
+                                data-testid={`btn-popup-done-${t.id}`}
+                              >
+                                {markingId === t.id ? "Saving…" : "✓ Mark Done"}
+                              </button>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">{t.status === "done" ? "✓ Done" : "—"}</span>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
