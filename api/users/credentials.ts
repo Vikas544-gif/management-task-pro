@@ -16,24 +16,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return res.status(405).json({ message: "Method not allowed" });
 
   const isBoss = me.department === "Management" || me.role === "Boss";
-  const isAllCentersViewer = me.department === "MIS" || me.department === "Director";
+  // MIS sees everything like Boss (including Head Office). Director keeps the all-centers-except-Head-Office view.
+  const isMis = me.department === "MIS";
+  const isAllCentersViewer = me.department === "Director";
   const isCenterHead = me.role === "Center Head";
 
-  if (!isBoss && !isAllCentersViewer && !isCenterHead) {
+  if (!isBoss && !isMis && !isAllCentersViewer && !isCenterHead) {
     return res.status(403).json({ message: "Not authorized to view credentials" });
   }
 
   const { center, excludeCenter } = req.query;
 
   let rows;
-  if (isBoss) {
+  if (isBoss || isMis) {
     rows = center
       ? await db.select().from(users).where(eq(users.center, String(center)))
       : excludeCenter
       ? await db.select().from(users).where(ne(users.center, String(excludeCenter)))
       : await db.select().from(users);
   } else if (isAllCentersViewer) {
-    // MIS/Director: never Head Office, regardless of query params.
+    // Director: never Head Office, regardless of query params.
     rows = await db.select().from(users).where(ne(users.center, "Head Office"));
   } else {
     // Center Head: only their own center.
@@ -43,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // A Center Head never sees HR staff credentials, even in their own center.
-  const filtered = isCenterHead && !isBoss && !isAllCentersViewer
+  const filtered = isCenterHead && !isBoss && !isMis && !isAllCentersViewer
     ? rows.filter((u) => u.department !== "HR")
     : rows;
 
