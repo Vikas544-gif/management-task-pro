@@ -70,7 +70,7 @@ export default function NotificationBell({ userId }: NotificationBellProps) {
 
   const { data: notifications = [], isSuccess } = useListNotifications(
     { userId },
-    { query: { refetchInterval: 3000, queryKey: getListNotificationsQueryKey({ userId }) } }
+    { query: { refetchInterval: 5000, queryKey: getListNotificationsQueryKey({ userId }) } }
   );
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
