@@ -9,7 +9,7 @@ import { assigneeIdsForSql, scopeTasks, type ScopeUser } from "../../lib/scope.j
 
 // Phase switch: hierarchy visibility on the server. Same rules as the Replit
 // backend (Boss/MIS all, Center Head own center, others own subtree).
-export const ENFORCE_HIERARCHY_SCOPE = false;
+export const ENFORCE_HIERARCHY_SCOPE = true;
 import { sendPushToUser } from "../../lib/webPush.js";
 
 const FROM = "Management Task Pro <noreply@infinityservicesindia.com>";
