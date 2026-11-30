@@ -32,8 +32,8 @@ export default function Reports({ currentUser }: ReportsProps) {
   const [sendResult, setSendResult] = useState("");
   const [recipient, setRecipient] = useState("");
 
-  const isBoss = !!currentUser && (currentUser.department === "Management" || currentUser.role === "Boss");
-  const isMis = isAllCentersViewer(currentUser);
+  const isBoss = !!currentUser && (currentUser?.department === "Management" || currentUser?.role === "Boss" || currentUser?.department === "MIS"); // MIS counts as Boss-level
+  const isMis = isAllCentersViewer(currentUser) && currentUser?.department !== "MIS"; // Director-only now
   // Real MIS department only (excludes Director, who shares MIS's outer-centers
   // view but must NOT see MIS's own Head-Office data).
   const isMisDept = currentUser?.department === "MIS";
