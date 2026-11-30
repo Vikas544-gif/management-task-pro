@@ -104,12 +104,7 @@ export function useTaskReminders(userId: number) {
 
   const params = { assignedTo: userId };
   const { data: tasks = [] } = useListTasks(params, {
-    query: {
-      queryKey: getListTasksQueryKey(params),
-      refetchInterval: 15000,
-      refetchIntervalInBackground: true,
-      refetchOnWindowFocus: true,
-    },
+    query: { queryKey: getListTasksQueryKey(params), refetchInterval: 60000 },
   });
   const tasksRef = useRef(tasks);
   tasksRef.current = tasks;
@@ -190,38 +185,7 @@ export function useTaskReminders(userId: number) {
     };
 
     check();
-
-    // Tick every second from a Web Worker. Browsers throttle page timers in
-    // background/minimized tabs (to ~1/min or worse), but worker timers are
-    // not throttled the same way, so popups stay on time.
-    let worker: Worker | null = null;
-    let blobUrl = "";
-    let iv: ReturnType<typeof setInterval> | null = null;
-    try {
-      blobUrl = URL.createObjectURL(
-        new Blob(["setInterval(function(){postMessage(1)},1000)"], { type: "text/javascript" })
-      );
-      worker = new Worker(blobUrl);
-      worker.onmessage = check;
-    } catch {
-      iv = setInterval(check, 1000); // fallback if workers are blocked
-    }
-
-    // Catch up immediately when the tab becomes visible / the laptop wakes.
-    const onWake = () => {
-      if (document.visibilityState === "visible") check();
-    };
-    document.addEventListener("visibilitychange", onWake);
-    window.addEventListener("focus", check);
-    window.addEventListener("online", check);
-
-    return () => {
-      worker?.terminate();
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
-      if (iv) clearInterval(iv);
-      document.removeEventListener("visibilitychange", onWake);
-      window.removeEventListener("focus", check);
-      window.removeEventListener("online", check);
-    };
+    const iv = setInterval(check, 30000);
+    return () => clearInterval(iv);
   }, [userId]);
 }
