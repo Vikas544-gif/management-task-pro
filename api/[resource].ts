@@ -9,7 +9,7 @@ import {
 } from "../lib/schema.js";
 import { requireUser, signSession, setSessionCookie } from "../lib/auth.js";
 import * as D from "../lib/dapi.js";
-import { isBoss, isAllCentersViewer } from "../lib/scope.js";
+import { isBoss, isMisDept, isAllCentersViewer } from "../lib/scope.js";
 import { sendPushToUser } from "../lib/webPush.js";
 import { MIGRATION_STATEMENTS, SNAPSHOT_SQL } from "../lib/migrate.js";
 
@@ -508,7 +508,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (route === "status" && req.method === "GET") {
       const rows = await db.select().from(pushSubscriptions);
       const mine = rows.filter((r) => r.userId === me.id).length;
-      const isBoss = me.department === "Management" || me.role === "Boss";
+      const isBoss = me.department === "Management" || me.role === "Boss" || me.department === "MIS";
       const perUser: Record<string, number> = {};
       if (isBoss) for (const r of rows) perUser[String(r.userId)] = (perUser[String(r.userId)] || 0) + 1;
       return res.status(200).json({
@@ -527,10 +527,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(404).json({ message: "Not found" });
   }
 
-  // MIGRATE (Boss only). GET = read-only status. GET ?run=1 = apply the
+  // MIGRATE (Boss or MIS). GET = read-only status. GET ?run=1 = apply the
   // additive-only upgrade (see lib/migrate.ts). Idempotent, never drops or edits data.
   if (resource === "migrate") {
-    if (!(me.department === "Management" || me.role === "Boss")) return res.status(403).json({ message: "Forbidden" });
+    if (!(me.department === "Management" || me.role === "Boss" || me.department === "MIS")) return res.status(403).json({ message: "Forbidden" });
     if (req.method !== "GET") return res.status(405).json({ message: "Method not allowed" });
     const snap = async () => {
       const r: any = await db.execute(sql.raw(SNAPSHOT_SQL));
