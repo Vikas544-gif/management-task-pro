@@ -8,6 +8,7 @@ import {
   users, emailSettings, tasks, taskTransfers, holidays, pushSubscriptions,
 } from "../lib/schema.js";
 import { requireUser } from "../lib/auth.js";
+import { sendPushToUser } from "../lib/webPush.js";
 import { MIGRATION_STATEMENTS, SNAPSHOT_SQL } from "../lib/migrate.js";
 
 const FROM = "Management Task Pro <noreply@infinityservicesindia.com>";
@@ -469,6 +470,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { endpoint } = req.body || {};
       if (endpoint) await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
       return res.status(200).json({ success: true });
+    }
+
+    if (route === "status" && req.method === "GET") {
+      const rows = await db.select().from(pushSubscriptions);
+      const mine = rows.filter((r) => r.userId === me.id).length;
+      const isBoss = me.department === "Management" || me.role === "Boss";
+      const perUser: Record<string, number> = {};
+      if (isBoss) for (const r of rows) perUser[String(r.userId)] = (perUser[String(r.userId)] || 0) + 1;
+      return res.status(200).json({
+        vapidPublicKeySet: Boolean(process.env.VAPID_PUBLIC_KEY),
+        vapidPrivateKeySet: Boolean(process.env.VAPID_PRIVATE_KEY),
+        mySubscriptions: mine,
+        ...(isBoss ? { subscriptionsByUser: perUser, totalSubscriptions: rows.length } : {}),
+      });
+    }
+
+    if (route === "test" && req.method === "POST") {
+      const result = await sendPushToUser(me.id, "Test notification", "Background notifications are working on this browser.");
+      return res.status(200).json({ success: result.sent > 0, ...result });
     }
 
     return res.status(404).json({ message: "Not found" });
