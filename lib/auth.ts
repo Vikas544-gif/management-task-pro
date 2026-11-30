@@ -12,6 +12,7 @@ export interface SessionUser {
   role: string;
   department: string;
   center: string | null;
+  epoch?: number; // auth epoch at login; a newer epoch (force re-login) makes this session stale
 }
 
 export function signSession(user: SessionUser): string {
