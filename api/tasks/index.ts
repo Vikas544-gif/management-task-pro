@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { and, desc, eq, inArray, or, type SQL } from "drizzle-orm";
 import { Resend } from "resend";
+import { sendOrThrow } from "../../lib/mail.js";
 import { db } from "../../lib/db.js";
 import { tasks, users, notifications } from "../../lib/schema.js";
 import { requireUser } from "../../lib/auth.js";
@@ -103,12 +104,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
+    let emailStatus: "sent" | "failed" | "skipped" = "skipped";
+    let emailError: string | undefined;
+    if ((sendEmailNotification ?? true) && assignedTo && !process.env.RESEND_API_KEY) {
+      emailStatus = "failed"; emailError = "Email is not configured on the server";
+    }
     if ((sendEmailNotification ?? true) && assignedTo && process.env.RESEND_API_KEY) {
       const [assignee] = await db.select().from(users).where(eq(users.id, assignedTo)).limit(1);
+      if (!assignee?.email) {
+        emailStatus = "failed"; emailError = "This user has no email saved";
+      }
       if (assignee?.email) {
         try {
           const resend = new Resend(process.env.RESEND_API_KEY);
-          await resend.emails.send({
+          await sendOrThrow(resend, {
             from: FROM,
             to: assignee.email,
             subject: `New task assigned: ${title}`,
@@ -121,11 +130,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           });
         } catch (e) {
           console.error("Task assignment email failed:", e);
+          emailStatus = "failed"; emailError = String((e as any)?.message || e);
         }
+        if (emailStatus === "skipped") emailStatus = "sent";
       }
     }
 
-    return res.status(201).json(created);
+    return res.status(201).json({ ...created, emailStatus, emailError });
   }
 
   return res.status(405).json({ message: "Method not allowed" });
