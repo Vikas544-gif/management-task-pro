@@ -18,6 +18,12 @@ export const isBoss = (u: { department: string; role: string }) =>
   u.department === "Management" || u.role === "Boss";
 export const isAllCentersViewer = (u: { department: string }) =>
   u.department === "MIS" || u.department === "Director";
+/** The MIS department: runs the site day to day, so it is treated like the Boss for visibility and actions. Director is NOT included. */
+export const isMisDept = (u: { department: string }) => u.department === "MIS";
+/** Boss or MIS. */
+export const isBossOrMis = (u: { department: string; role: string }) => isBoss(u) || isMisDept(u);
+/** The Boss account(s) can only be changed by a Boss, never by MIS, so nobody can lock the Boss out. */
+export const isProtectedFromMis = (me: { department: string; role: string }, target: { department: string; role: string }) => isBoss(target) && !isBoss(me);
 export const isCenterHead = (u: { role: string }) => u.role === "Center Head";
 
 export function buildHierarchySet(rootId: number, all: { id: number; reportsTo: number | null }[]): Set<number> {
@@ -46,7 +52,7 @@ export function allowedCentersFor(user: ScopeUser, allUsers: { center: string | 
   const allViewer = isAllCentersViewer(user);
   if (!boss && !allViewer) return null;
   const ceiling = new Set(allUsers.map((u) => u.center).filter((c): c is string => Boolean(c)));
-  if (allViewer && !boss) ceiling.delete(HEAD_OFFICE);
+  if (allViewer && !boss && !isMisDept(user)) ceiling.delete(HEAD_OFFICE);
   return new Set([...ceiling].filter((c) => perms.includes(c)));
 }
 
