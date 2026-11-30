@@ -6,6 +6,7 @@ import { db } from "../../../lib/db.js";
 import { tasks, users, notifications } from "../../../lib/schema.js";
 import { requireUser } from "../../../lib/auth.js";
 import { sendPushToUser } from "../../../lib/webPush.js";
+import { canDoTask, type ScopeUser } from "../../../lib/scope.js";
 
 const FROM = "Management Task Pro <noreply@infinityservicesindia.com>";
 
@@ -27,6 +28,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const [existing] = await db.select().from(tasks).where(eq(tasks.id, id)).limit(1);
     if (!existing) return res.status(404).json({ message: "Task not found" });
+
+    // Permission: the assignee, the assigner, or an elevated role may change status.
+    const scopeUsers: ScopeUser[] = await db
+      .select({ id: users.id, role: users.role, department: users.department, center: users.center, reportsTo: users.reportsTo, centerPermissions: users.centerPermissions })
+      .from(users);
+    const viewer = scopeUsers.find((u) => u.id === me.id);
+    if (!viewer || !canDoTask(viewer, existing, scopeUsers)) {
+      return res.status(403).json({ message: "You don't have permission to update this task." });
+    }
+    if (!["pending", "inProgress", "done"].includes(String(status))) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
 
     const update: Record<string, unknown> = { status, updatedAt: new Date() };
     if (remark !== undefined) update.remark = remark;
@@ -53,7 +66,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    if (status === "done" && existing.status !== "done" && existing.assignedBy && existing.assignedBy !== me.id && existing.type === "oneTime" && process.env.RESEND_API_KEY) {
+    if (status === "done" && existing.status !== "done" && existing.assignedBy && existing.assignedBy !== me.id && process.env.RESEND_API_KEY) {
       const [assigner] = await db.select().from(users).where(eq(users.id, existing.assignedBy)).limit(1);
       if (assigner?.email) {
         try {
