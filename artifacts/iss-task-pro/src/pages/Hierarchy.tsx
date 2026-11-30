@@ -20,8 +20,8 @@ function roleClass(role: string) {
 export default function Hierarchy({ currentUser }: HierarchyProps) {
   const qc = useQueryClient();
   const { data: users = [], isLoading } = useListUsers();
-  const isBoss = currentUser.department === "Management" || currentUser.role === "Boss";
-  const isMis = isAllCentersViewer(currentUser);
+  const isBoss = currentUser.department === "Management" || currentUser.role === "Boss" || currentUser.department === "MIS";
+  const isMis = isAllCentersViewer(currentUser) && currentUser?.department !== "MIS"; // Director-only now
   const isCenterHead = currentUser.role === "Center Head";
   // Boss & MIS get full access to every center's credentials; a Center Head
   // sees/manages only their own center.
