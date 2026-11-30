@@ -1,12 +1,14 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { eq, and, ne, desc } from "drizzle-orm";
+import { eq, and, ne, desc, sql } from "drizzle-orm";
 import { Resend } from "resend";
+import { sendOrThrow } from "../lib/mail.js";
 import { db } from "../lib/db.js";
 import {
   attendance, categories, complianceCompanies, notifications,
   users, emailSettings, tasks, taskTransfers, holidays, pushSubscriptions,
 } from "../lib/schema.js";
 import { requireUser } from "../lib/auth.js";
+import { MIGRATION_STATEMENTS, SNAPSHOT_SQL } from "../lib/migrate.js";
 
 const FROM = "Management Task Pro <noreply@infinityservicesindia.com>";
 
@@ -80,7 +82,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (assignee?.email) {
           try {
             const resend = new Resend(process.env.RESEND_API_KEY);
-            await resend.emails.send({
+            await sendOrThrow(resend, {
               from: FROM,
               to: assignee.email,
               subject: `New task assigned: ${title}`,
@@ -335,7 +337,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { toEmail } = req.body || {};
       if (!toEmail) return res.status(400).json({ success: false, message: "Recipient email is required" });
       try {
-        await resend.emails.send({
+        await sendOrThrow(resend, {
           from: FROM,
           to: toEmail,
           subject: "Test email — Management Task Pro",
@@ -366,7 +368,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const u = usersById.get(uid);
         if (!u?.email) { skippedNoEmail++; continue; }
         try {
-          await resend.emails.send({
+          await sendOrThrow(resend, {
             from: FROM,
             to: u.email,
             subject: "Pending task reminder — Management Task Pro",
@@ -407,7 +409,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       for (const to of recipients) {
         try {
-          await resend.emails.send({
+          await sendOrThrow(resend, {
             from: FROM,
             to,
             subject: "Daily dashboard summary — Management Task Pro",
@@ -470,6 +472,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     return res.status(404).json({ message: "Not found" });
+  }
+
+  // MIGRATE (Boss only). GET = read-only status. GET ?run=1 = apply the
+  // additive-only upgrade (see lib/migrate.ts). Idempotent, never drops or edits data.
+  if (resource === "migrate") {
+    if (!(me.department === "Management" || me.role === "Boss")) return res.status(403).json({ message: "Forbidden" });
+    if (req.method !== "GET") return res.status(405).json({ message: "Method not allowed" });
+    const snap = async () => {
+      const r: any = await db.execute(sql.raw(SNAPSHOT_SQL));
+      const rows: any[] = r.rows ?? r;
+      const out: Record<string, string[]> = {};
+      for (const x of rows) (out[x.table_name] ??= []).push(x.column_name);
+      return out;
+    };
+    const before = await snap();
+    const results: { ok: boolean; sql: string; error?: string }[] = [];
+    if (req.query.run === "1") {
+      for (const stmt of MIGRATION_STATEMENTS) {
+        try { await db.execute(sql.raw(stmt)); results.push({ ok: true, sql: stmt.replace(/\s+/g, " ").slice(0, 90) }); }
+        catch (e: any) { results.push({ ok: false, sql: stmt.replace(/\s+/g, " ").slice(0, 90), error: String(e?.message || e) }); }
+      }
+    }
+    const after = req.query.run === "1" ? await snap() : before;
+    return res.status(200).json({ ran: req.query.run === "1", failed: results.filter((r) => !r.ok), okCount: results.filter((r) => r.ok).length, before, after });
   }
 
   return res.status(404).json({ message: "Unknown resource or method" });
