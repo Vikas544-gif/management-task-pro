@@ -15,7 +15,15 @@ export type ThemeName =
   | "boardroom"
   | "confetti"
   | "rosewood"
-  | "duo";
+  | "duo"
+  | "inf-sunset"
+  | "inf-gold"
+  | "inf-rose"
+  | "inf-light"
+  | "inf-pastel"
+  | "inf-candy"
+  | "inf-tropical"
+  | "inf-peacock";
 export type Accent =
   | "indigo"
   | "blue"
@@ -47,6 +55,14 @@ export const THEMES: { id: ThemeName; label: string; emoji: string; bg: string; 
   { id: "confetti", label: "Confetti", emoji: "🎉", bg: "hsl(270 70% 97%)", fg: "hsl(268 85% 55%)" },
   { id: "duo", label: "Dusk & Dawn", emoji: "🌗", bg: "hsl(220 33% 97%)", fg: "hsl(250 62% 24%)" },
   { id: "rosewood", label: "Rosewood", emoji: "🌹", bg: "hsl(36 40% 96%)", fg: "hsl(345 52% 38%)" },
+  { id: "inf-sunset", label: "Infinity Sunset", emoji: "🌇", bg: "#1a0808", fg: "#ff7a18" },
+  { id: "inf-gold", label: "Infinity Royal Gold", emoji: "👑", bg: "#080a18", fg: "#f5c542" },
+  { id: "inf-rose", label: "Rose Pink", emoji: "🌸", bg: "#1c0814", fg: "#ff6ec7" },
+  { id: "inf-light", label: "Infinity Light", emoji: "☀️", bg: "#f3f5fa", fg: "#172033" },
+  { id: "inf-pastel", label: "Light Pastel", emoji: "🎀", bg: "#fff1f2", fg: "#2a2240" },
+  { id: "inf-candy", label: "Candy Pop", emoji: "🍭", bg: "#ffe0f0", fg: "#2b1646" },
+  { id: "inf-tropical", label: "Tropical", emoji: "🌴", bg: "#d9fff0", fg: "#0f3b2e" },
+  { id: "inf-peacock", label: "Peacock", emoji: "🦚", bg: "#021a1f", fg: "#00d4c8" },
 ];
 
 export const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
@@ -65,7 +81,7 @@ export const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
   { id: "violet", label: "Violet", swatch: "hsl(262 83% 58%)" },
 ];
 
-const DARK_THEMES: ThemeName[] = ["dark", "ocean", "sunset", "neon", "cyberpunk", "gold"];
+const DARK_THEMES: ThemeName[] = ["dark", "ocean", "sunset", "neon", "cyberpunk", "gold", "inf-sunset", "inf-gold", "inf-rose", "inf-peacock"];
 
 interface ThemeState {
   theme: ThemeName;
