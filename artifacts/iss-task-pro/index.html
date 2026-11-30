@@ -15,7 +15,47 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      /* Apply the saved theme before first paint (no light-to-dark flash). Mirrors src/lib/theme.tsx. */
+      (function () {
+        try {
+          var d = document.documentElement, t = "light", a = "indigo";
+          var raw = localStorage.getItem("iss_theme");
+          if (raw) { var p = JSON.parse(raw); t = p.theme || p.mode || "light"; a = p.accent || "indigo"; }
+          var valid = ["light", "dark", "sepia", "ocean", "sunset", "neon", "bubblegum", "cyberpunk", "gold", "mango", "mint", "boardroom", "confetti", "rosewood", "duo"];
+          if (valid.indexOf(t) < 0) t = "light"; /* removed/unknown theme falls back to default */
+          var dark = ["dark", "ocean", "sunset", "neon", "cyberpunk", "gold"];
+          d.setAttribute("data-theme", t); d.setAttribute("data-accent", a);
+          if (dark.indexOf(t) > -1) d.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      /* Count-up animation for dashboard KPI numbers (vanilla, no libraries). Edits only the existing text node so React stays in control. */
+(function(){try{
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var st=new WeakMap(),pending=false;
+  function run(el){
+    var n=el.firstChild;if(!n||n.nodeType!==3)return;
+    var txt=n.nodeValue.trim(),m=/^(\d+)(%?)$/.exec(txt);if(!m)return;
+    var s=st.get(n);if(s&&(txt===s.t||txt===s.last))return;
+    var target=+m[1],suf=m[2];s={t:txt,last:null};st.set(n,s);
+    if(target===0)return;
+    var start=performance.now(),dur=750;
+    (function step(now){
+      if(st.get(n)!==s)return;
+      if(s.last!==null&&n.nodeValue!==s.last)return; /* React changed it: stop */
+      var p=Math.min(1,(now-start)/dur);
+      var v=p>=1?txt:Math.round(target*(1-Math.pow(1-p,3)))+suf;
+      n.nodeValue=v;s.last=v;
+      if(p<1)requestAnimationFrame(step);
+    })(start);
+  }
+  function scan(){pending=false;document.querySelectorAll('.text-3xl.font-black').forEach(run)}
+  new MutationObserver(function(){if(!pending){pending=true;requestAnimationFrame(scan)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+}catch(e){}})();
+    </script>
   </head>
   <body>
     <div id="root"></div>
