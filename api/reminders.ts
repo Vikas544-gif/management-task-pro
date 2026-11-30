@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { ne, eq, and, gte } from "drizzle-orm";
 import { Resend } from "resend";
+import { sendOrThrow } from "../lib/mail.js";
 import { db } from "../lib/db.js";
 import { tasks, users, holidays, notifications } from "../lib/schema.js";
 import { sendPushToUser } from "../lib/webPush.js";
@@ -186,7 +187,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       )
       .join("");
     try {
-      await resend.emails.send({
+      await sendOrThrow(resend, {
         from: FROM,
         to: assignee.email!,
         subject: `Your ${items.length} task reminder${items.length === 1 ? "" : "s"} for today`,
