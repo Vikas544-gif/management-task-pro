@@ -100,13 +100,13 @@ export function resolveAllowedCenters(
   if (!viewer) return null;
   const perms = viewer.centerPermissions;
   if (perms == null) return null; // no custom set → role default
-  const isBoss = viewer.department === "Management" || viewer.role === "Boss";
+  const isBoss = viewer.department === "Management" || viewer.role === "Boss" || viewer.department === "MIS";
   const isAll = isAllCentersViewer(viewer);
   if (!isBoss && !isAll) return null; // center access is Boss/MIS only
   const ceiling = new Set(
     allUsers.map((u) => u.center).filter((c): c is string => Boolean(c))
   );
-  if (isAll && !isBoss) ceiling.delete("Head Office"); // MIS/Director never Head Office
+  if (isAll && !isBoss) ceiling.delete("Head Office"); // Director never Head Office
   return new Set([...ceiling].filter((c) => perms.includes(c)));
 }
 
