@@ -4,7 +4,7 @@ import { eq, and, ne } from "drizzle-orm";
 import { db } from "../../lib/db.js";
 import { users } from "../../lib/schema.js";
 import { requireUser } from "../../lib/auth.js";
-import { isAdminUser, canManageUser, descendantsOf } from "../../lib/scope.js";
+import { isAdminUser, canManageUser, descendantsOf, isProtectedFromMis } from "../../lib/scope.js";
 
 function parseBody(req: VercelRequest): Record<string, unknown> {
   if (req.body == null) return {};
@@ -39,6 +39,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!target) return res.status(404).json({ message: "User not found" });
     const admin = isAdminUser(me);
     const isSelf = me.id === id;
+    // MIS may not change the Boss account (no lock-out): only name and email are editable by non-Boss.
+    if (isProtectedFromMis(me, target) && (role !== undefined || department !== undefined || centerPermissions !== undefined || password || username !== undefined || active !== undefined || center !== undefined || reportsTo !== undefined)) {
+      return res.status(403).json({ message: "Forbidden: only the Boss can change the Boss account" });
+    }
     const manages = canManageUser(me, target);
 
     // role / department / custom center access: admin only (stops anyone promoting themselves or others).
@@ -113,6 +117,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (id === me.id) return res.status(400).json({ message: "You cannot deactivate your own account" });
     const [delTarget] = await db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!delTarget) return res.status(404).json({ message: "User not found" });
+    if (isProtectedFromMis(me, delTarget)) return res.status(403).json({ message: "Forbidden: only the Boss can change the Boss account" });
     if (!canManageUser(me, delTarget)) return res.status(403).json({ message: "Forbidden" });
     const [updated] = await db.update(users).set({ active: false }).where(eq(users.id, id)).returning();
     if (!updated) return res.status(404).json({ message: "User not found" });
