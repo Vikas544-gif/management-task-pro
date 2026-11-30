@@ -4,7 +4,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { sql } from "drizzle-orm";
 import { db } from "./db.js";
-import { isBoss, isAllCentersViewer, isCenterHead, HEAD_OFFICE, allowedCentersFor, scopeTasks } from "./scope.js";
+import { isBoss, isMisDept, isAllCentersViewer, isCenterHead, HEAD_OFFICE, allowedCentersFor, scopeTasks } from "./scope.js";
 
 type Me = { id: number; name: string; username: string; role: string; department: string; center: string | null };
 
@@ -219,7 +219,7 @@ export async function eodRoute(me: Me, req: VercelRequest, res: VercelResponse) 
       const allUsers: any[] = await q(sql`SELECT id, name, center, department, role, center_permissions AS "centerPermissions" FROM users`);
       const allCenters = new Set(allUsers.map((u) => u.center).filter(Boolean) as string[]);
       let roleCenters: Set<string> | null;
-      if (isBoss(me)) roleCenters = null;
+      if (isBoss(me) || isMisDept(me)) roleCenters = null;
       else if (isCenterHead(me) || me.role === "Team Leader") roleCenters = new Set(me.center ? [me.center] : []);
       else if (isAllCentersViewer(me)) {
         roleCenters = new Set([...allCenters]);
@@ -249,8 +249,8 @@ export async function eodRoute(me: Me, req: VercelRequest, res: VercelResponse) 
         return bad(res, "Invalid EOD data");
       }
       if (b.notes != null && (typeof b.notes !== "string" || b.notes.length > 2000)) return bad(res, "Invalid EOD data");
-      if (isBoss(me)) {
-        // any center, any submitter
+      if (isBoss(me) || isMisDept(me)) {
+        // any center, any submitter (MIS runs the site, same as Boss)
       } else if (isAllCentersViewer(me)) {
         if (b.center === HEAD_OFFICE) return res.status(403).json({ message: "Forbidden" });
       } else if (isCenterHead(me)) {
