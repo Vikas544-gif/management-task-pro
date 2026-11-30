@@ -8,6 +8,7 @@ import {
   users, emailSettings, tasks, taskTransfers, holidays, pushSubscriptions,
 } from "../lib/schema.js";
 import { requireUser } from "../lib/auth.js";
+import { isBoss, isAllCentersViewer } from "../lib/scope.js";
 import { sendPushToUser } from "../lib/webPush.js";
 import { MIGRATION_STATEMENTS, SNAPSHOT_SQL } from "../lib/migrate.js";
 
@@ -199,9 +200,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === "POST") {
+      if (!isBoss(me) && !isAllCentersViewer(me)) return res.status(403).json({ message: "Forbidden" });
       const { date, name, day, type } = req.body || {};
       if (!date || !name || !day) {
         return res.status(400).json({ message: "date, name and day are required" });
+      }
+      // One holiday per date: re-adding a date updates it (same as the old backend).
+      const [dup] = await db.select().from(holidays).where(eq(holidays.date, date)).limit(1);
+      if (dup) {
+        const [updatedRow] = await db
+          .update(holidays)
+          .set({ name, day, type: type || "full" })
+          .where(eq(holidays.id, dup.id))
+          .returning();
+        return res.status(201).json(updatedRow);
       }
       const [created] = await db
         .insert(holidays)
@@ -211,6 +223,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === "DELETE") {
+      if (!isBoss(me) && !isAllCentersViewer(me)) return res.status(403).json({ message: "Forbidden" });
       const id = Number(req.query.id);
       if (!id) return res.status(400).json({ message: "Invalid holiday id" });
       const [deleted] = await db.delete(holidays).where(eq(holidays.id, id)).returning();
