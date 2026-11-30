@@ -44,10 +44,31 @@ export const MIGRATION_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS expo_push_tokens (
      id serial PRIMARY KEY, user_id integer NOT NULL, token text NOT NULL UNIQUE, created_at timestamp NOT NULL DEFAULT now())`,
+  // Phase D: attendance / categories / EOD shapes the app expects
+  `ALTER TABLE attendance ADD COLUMN IF NOT EXISTS center text`,
+  `ALTER TABLE attendance ADD COLUMN IF NOT EXISTS marked_by integer`,
+  `ALTER TABLE attendance ADD COLUMN IF NOT EXISTS created_at timestamp NOT NULL DEFAULT now()`,
+  `ALTER TABLE attendance ADD COLUMN IF NOT EXISTS updated_at timestamp NOT NULL DEFAULT now()`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS attendance_user_date_uq ON attendance (user_id, date)`,
+  `ALTER TABLE categories ADD COLUMN IF NOT EXISTS color text NOT NULL DEFAULT '#6366f1'`,
+  `ALTER TABLE categories ADD COLUMN IF NOT EXISTS center text NOT NULL DEFAULT 'Head Office'`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS categories_center_name_unique ON categories (center, name)`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS center text`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS sales_fd integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS sales_mtd integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS dc integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS hc integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS present integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS absent integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS attrition integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS notes text`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS submitted_by integer`,
+  `ALTER TABLE eod_reports ADD COLUMN IF NOT EXISTS updated_at timestamp NOT NULL DEFAULT now()`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS eod_reports_submitter_date_uq ON eod_reports (submitted_by, date)`,
 ];
 
 export const MIGRATION_TABLES = [
-  "users", "tasks", "compliance_companies", "compliance_items", "compliance_status",
+  "users", "tasks", "attendance", "categories", "eod_reports", "compliance_companies", "compliance_items", "compliance_status",
   "agent_metrics", "sales_mtd", "app_settings", "expo_push_tokens",
 ];
 
