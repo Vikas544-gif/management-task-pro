@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { eq } from "drizzle-orm";
 import { Resend } from "resend";
+import { sendOrThrow } from "../../lib/mail.js";
 import { db } from "../../lib/db.js";
 import { tasks, taskTransfers, users, notifications } from "../../lib/schema.js";
 import { requireUser } from "../../lib/auth.js";
@@ -89,7 +90,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (assignee?.email) {
         try {
           const resend = new Resend(process.env.RESEND_API_KEY);
-          await resend.emails.send({
+          await sendOrThrow(resend, {
             from: FROM,
             to: assignee.email,
             subject: `Task assigned to you: ${updated?.title ?? "Task"}`,
@@ -129,7 +130,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (assigner?.email) {
         try {
           const resend = new Resend(process.env.RESEND_API_KEY);
-          await resend.emails.send({
+          await sendOrThrow(resend, {
             from: FROM,
             to: assigner.email,
             subject: `Task completed: ${existing.title}`,
