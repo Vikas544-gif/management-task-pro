@@ -68,7 +68,7 @@ export default function AccessControl({ currentUser }: AccessControlProps) {
   // other role is already scoped to its own center/subtree, so there is nothing
   // to restrict. A Boss may be limited to any center; MIS/Director can never be
   // granted Head Office (the role ceiling already excludes it).
-  const selectedIsBoss = !!selected && (selected.department === "Management" || selected.role === "Boss");
+  const selectedIsBoss = !!selected && (selected.department === "Management" || selected.role === "Boss" || selected.department === "MIS");
   const selectedIsAllViewer = isAllCentersViewer(selected);
   const centerEligible = selectedIsBoss || selectedIsAllViewer;
   // Centers this user's ROLE can ever see — the ceiling a custom set narrows.
@@ -97,7 +97,7 @@ export default function AccessControl({ currentUser }: AccessControlProps) {
     }
     // Center access draft
     const cperms = u?.centerPermissions;
-    const uIsBoss = !!u && (u.department === "Management" || u.role === "Boss");
+    const uIsBoss = !!u && (u.department === "Management" || u.role === "Boss" || u.department === "MIS");
     const ceiling = uIsBoss ? allCenters : allCenters.filter((c) => c !== HEAD_OFFICE);
     if (cperms == null) {
       setCenterMode("default");
