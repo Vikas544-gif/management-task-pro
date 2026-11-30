@@ -23,9 +23,9 @@
           var d = document.documentElement, t = "light", a = "indigo";
           var raw = localStorage.getItem("iss_theme");
           if (raw) { var p = JSON.parse(raw); t = p.theme || p.mode || "light"; a = p.accent || "indigo"; }
-          var valid = ["light", "dark", "sepia", "ocean", "sunset", "neon", "bubblegum", "cyberpunk", "gold", "mango", "mint", "boardroom", "confetti", "rosewood", "duo"];
+          var valid = ["light", "dark", "sepia", "ocean", "sunset", "neon", "bubblegum", "cyberpunk", "gold", "mango", "mint", "boardroom", "confetti", "rosewood", "duo", "inf-sunset", "inf-gold", "inf-rose", "inf-light", "inf-pastel", "inf-candy", "inf-tropical", "inf-peacock"];
           if (valid.indexOf(t) < 0) t = "light"; /* removed/unknown theme falls back to default */
-          var dark = ["dark", "ocean", "sunset", "neon", "cyberpunk", "gold"];
+          var dark = ["dark", "ocean", "sunset", "neon", "cyberpunk", "gold", "inf-sunset", "inf-gold", "inf-rose", "inf-peacock"];
           d.setAttribute("data-theme", t); d.setAttribute("data-accent", a);
           if (dark.indexOf(t) > -1) d.classList.add("dark");
         } catch (e) {}
