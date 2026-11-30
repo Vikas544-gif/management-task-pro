@@ -86,3 +86,68 @@ export function assigneeIdsForSql(user: ScopeUser, allUsers: ScopeUser[]): numbe
   }
   return [...buildHierarchySet(user.id, allUsers)];
 }
+
+// ── Edit / do permissions (port of Express canEditTask / canDoTask) ─────────
+type PermTask = { assignedTo: number | null; assignedBy: number | null };
+
+/** Boss and MIS/Director control everything; a Center Head controls tasks whose assignee is in their center. */
+export function isElevatedForTask(user: ScopeUser, task: PermTask, allUsers: ScopeUser[]): boolean {
+  if (isBoss(user) || isAllCentersViewer(user)) return true;
+  if (isCenterHead(user)) {
+    const centerOf = new Map(allUsers.map((u) => [u.id, u.center]));
+    const c = task.assignedTo != null ? centerOf.get(task.assignedTo) : null;
+    return !!c && c === user.center;
+  }
+  return false;
+}
+
+/** Edit details / reassign / delete: the assigner or an elevated role. */
+export function canEditTask(user: ScopeUser, task: PermTask, allUsers: ScopeUser[]): boolean {
+  return isElevatedForTask(user, task, allUsers) || (task.assignedBy != null && task.assignedBy === user.id);
+}
+
+/** Change status (do/complete): the assignee, the assigner, or an elevated role. */
+export function canDoTask(user: ScopeUser, task: PermTask, allUsers: ScopeUser[]): boolean {
+  return (
+    isElevatedForTask(user, task, allUsers) ||
+    (task.assignedTo != null && task.assignedTo === user.id) ||
+    (task.assignedBy != null && task.assignedBy === user.id)
+  );
+}
+
+// ── User management rules ───────────────────────────────────────────────────
+export const ADMIN_DEPARTMENTS = ["Management", "MIS", "Director"];
+export const PRIVILEGED_ROLES = ["Boss", "Center Head"];
+
+/** Admin = Boss / MIS / Director (full user management). */
+export const isAdminUser = (u: { department: string; role: string }) => isBoss(u) || isAllCentersViewer(u);
+
+/** Granting any of these makes a user a manager or admin, so only an admin may do it. */
+export function grantsPrivilegedRole(role?: string | null, department?: string | null): boolean {
+  return (
+    (role != null && PRIVILEGED_ROLES.includes(role)) ||
+    (department != null && ADMIN_DEPARTMENTS.includes(department))
+  );
+}
+
+/** Who may reset a password / rename login / deactivate / change center of `target`. */
+export function canManageUser(
+  me: { id: number; role: string; department: string; center: string | null },
+  target: { id: number; role: string; department: string; center: string | null },
+): boolean {
+  if (isAdminUser(me)) return true;
+  if (isCenterHead(me)) {
+    return (
+      target.id !== me.id &&
+      target.center != null &&
+      target.center === me.center &&
+      !grantsPrivilegedRole(target.role, target.department)
+    );
+  }
+  return false;
+}
+
+/** rootId + everyone beneath it, used to block reportsTo loops. */
+export function descendantsOf(rootId: number, all: { id: number; reportsTo: number | null }[]): Set<number> {
+  return buildHierarchySet(rootId, all);
+}
