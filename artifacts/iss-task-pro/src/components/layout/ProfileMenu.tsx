@@ -95,7 +95,7 @@ export default function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
             <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1">
               🎨 Theme
             </span>
-            <div className="grid grid-cols-3 gap-1.5 mt-2 max-h-48 overflow-y-auto pr-0.5">
+            <div className="grid grid-cols-3 gap-1.5 mt-2 max-h-64 overflow-y-auto pr-0.5">
               {THEMES.map((t) => (
                 <button
                   key={t.id}
