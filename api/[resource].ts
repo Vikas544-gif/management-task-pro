@@ -269,9 +269,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === "GET") {
-      const { userId } = req.query;
-      const targetId = userId ? Number(userId) : me.id;
-      const rows = await db.select().from(notifications).where(eq(notifications.userId, targetId)).orderBy(desc(notifications.id));
+      // A user only ever reads their OWN notifications; newest 100 only.
+      const rows = await db.select().from(notifications).where(eq(notifications.userId, me.id)).orderBy(desc(notifications.id)).limit(100);
       return res.status(200).json(rows);
     }
 
@@ -289,14 +288,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === "PATCH" && req.query.id) {
       const id = Number(req.query.id);
-      const [updated] = await db.update(notifications).set({ read: true }).where(eq(notifications.id, id)).returning();
+      const [updated] = await db.update(notifications).set({ read: true }).where(and(eq(notifications.id, id), eq(notifications.userId, me.id))).returning();
       if (!updated) return res.status(404).json({ message: "Notification not found" });
       return res.status(200).json(updated);
     }
 
     if (req.method === "DELETE" && req.query.id) {
       const id = Number(req.query.id);
-      const [deleted] = await db.delete(notifications).where(eq(notifications.id, id)).returning();
+      const [deleted] = await db.delete(notifications).where(and(eq(notifications.id, id), eq(notifications.userId, me.id))).returning();
       if (!deleted) return res.status(404).json({ message: "Notification not found" });
       return res.status(200).json({ success: true });
     }
