@@ -3,15 +3,19 @@ import { createContext, useContext, useState, useLayoutEffect, ReactNode } from 
 export type ThemeName =
   | "light"
   | "dark"
-  | "midnight"
-  | "slate"
   | "sepia"
   | "ocean"
-  | "forest"
   | "sunset"
-  | "coffee"
   | "neon"
-  | "bubblegum";
+  | "bubblegum"
+  | "cyberpunk"
+  | "gold"
+  | "mango"
+  | "mint"
+  | "boardroom"
+  | "confetti"
+  | "rosewood"
+  | "duo";
 export type Accent =
   | "indigo"
   | "blue"
@@ -30,15 +34,19 @@ export type Accent =
 export const THEMES: { id: ThemeName; label: string; emoji: string; bg: string; fg: string }[] = [
   { id: "light", label: "Light", emoji: "☀️", bg: "hsl(210 40% 98%)", fg: "hsl(222 47% 11%)" },
   { id: "dark", label: "Dark", emoji: "🌑", bg: "hsl(222 47% 9%)", fg: "hsl(210 40% 98%)" },
-  { id: "midnight", label: "Midnight", emoji: "🌌", bg: "hsl(230 45% 11%)", fg: "hsl(214 32% 92%)" },
-  { id: "slate", label: "Slate", emoji: "🪨", bg: "hsl(215 22% 17%)", fg: "hsl(210 22% 93%)" },
   { id: "sepia", label: "Sepia", emoji: "📜", bg: "hsl(40 38% 95%)", fg: "hsl(30 28% 16%)" },
   { id: "ocean", label: "Ocean", emoji: "🌊", bg: "hsl(200 60% 8%)", fg: "hsl(190 30% 92%)" },
-  { id: "forest", label: "Forest", emoji: "🌲", bg: "hsl(150 30% 8%)", fg: "hsl(120 15% 90%)" },
   { id: "sunset", label: "Sunset", emoji: "🌇", bg: "hsl(280 35% 10%)", fg: "hsl(30 40% 94%)" },
-  { id: "coffee", label: "Coffee", emoji: "☕", bg: "hsl(25 25% 11%)", fg: "hsl(35 25% 90%)" },
   { id: "neon", label: "Neon", emoji: "⚡", bg: "hsl(250 50% 6%)", fg: "hsl(180 60% 88%)" },
   { id: "bubblegum", label: "Bubblegum", emoji: "🍬", bg: "hsl(330 60% 97%)", fg: "hsl(320 40% 18%)" },
+  { id: "cyberpunk", label: "Cyberpunk", emoji: "🌆", bg: "hsl(268 55% 7%)", fg: "hsl(325 100% 62%)" },
+  { id: "gold", label: "Royal Gold", emoji: "👑", bg: "hsl(40 12% 8%)", fg: "hsl(43 90% 58%)" },
+  { id: "mango", label: "Mango", emoji: "🥭", bg: "hsl(30 80% 97%)", fg: "hsl(18 90% 48%)" },
+  { id: "mint", label: "Mint", emoji: "🌿", bg: "hsl(160 40% 96%)", fg: "hsl(168 84% 28%)" },
+  { id: "boardroom", label: "Boardroom", emoji: "💼", bg: "hsl(214 30% 96%)", fg: "hsl(217 85% 42%)" },
+  { id: "confetti", label: "Confetti", emoji: "🎉", bg: "hsl(270 70% 97%)", fg: "hsl(268 85% 55%)" },
+  { id: "duo", label: "Dusk & Dawn", emoji: "🌗", bg: "hsl(220 33% 97%)", fg: "hsl(250 62% 24%)" },
+  { id: "rosewood", label: "Rosewood", emoji: "🌹", bg: "hsl(36 40% 96%)", fg: "hsl(345 52% 38%)" },
 ];
 
 export const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
@@ -57,7 +65,7 @@ export const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
   { id: "violet", label: "Violet", swatch: "hsl(262 83% 58%)" },
 ];
 
-const DARK_THEMES: ThemeName[] = ["dark", "midnight", "slate", "ocean", "forest", "sunset", "coffee", "neon"];
+const DARK_THEMES: ThemeName[] = ["dark", "ocean", "sunset", "neon", "cyberpunk", "gold"];
 
 interface ThemeState {
   theme: ThemeName;
