@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useListTasks, getListTasksQueryKey } from "@workspace/api-client-react";
 import { useDesktopNotif } from "./use-desktop-notif";
+import { buildOccurrences, takeDue, type Occurrence } from "./reminder-schedule";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const todayStr = () => {
@@ -108,84 +109,90 @@ export function useTaskReminders(userId: number) {
   });
   const tasksRef = useRef(tasks);
   tasksRef.current = tasks;
+  // Bumped whenever the task list changes so the schedule is rebuilt.
+  const rebuildRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    rebuildRef.current();
+  }, [tasks]);
 
   useEffect(() => {
-    const fireOnce = (key: string, title: string, body: string) => {
+    let pending: Occurrence[] = [];
+
+    const alreadyFired = (key: string) => {
       try {
-        if (localStorage.getItem(key) === "1") return;
+        return localStorage.getItem(key) === "1";
       } catch {
-        return;
-      }
-      const shown = notifyRef.current(title, body);
-      if (shown) {
-        try {
-          localStorage.setItem(key, "1");
-        } catch {
-          /* ignore */
-        }
+        return true;
       }
     };
 
-    const check = () => {
-      const today = todayStr();
-      const now = new Date();
-      for (const t of tasksRef.current) {
-        if (t.status === "done") continue;
+    // Rebuilt only when the task list changes (every 60s at most) and every 30s
+    // to pick up reminders the user edited. Never per tick.
+    const rebuild = () => {
+      pending = buildOccurrences(tasksRef.current, {
+        userId,
+        now: new Date(),
+        getConfig: (taskId) => getPersonalReminderConfig(userId, taskId),
+        alreadyFired,
+      });
+    };
+    rebuildRef.current = rebuild;
 
-        // 1) Assigner-set due time (today only).
-        if (t.dueTime && t.dueDate === today) {
-          const due = new Date(`${t.dueDate}T${t.dueTime}`);
-          if (!isNaN(due.getTime()) && now >= due) {
-            fireOnce(
-              `reminded:${userId}:${t.id}:${t.dueDate}:${t.dueTime}`,
-              "⏰ Task is due now!",
-              `"${t.title}" — needs to be done now (${t.dueTime})`
-            );
+    // Cheap: compares the clock with the first (earliest) pending reminder.
+    const tick = () => {
+      if (pending.length === 0 || pending[0].at > Date.now()) return;
+      for (const o of takeDue(pending, Date.now())) {
+        if (alreadyFired(o.key)) continue;
+        if (notifyRef.current(o.title, o.body)) {
+          try {
+            localStorage.setItem(o.key, "1");
+          } catch {
+            /* ignore */
           }
         }
-
-        // 2) Personal self-set reminder. One popup at the start time, one at
-        //    the end time, then `afterEndCount` extra nags every
-        //    AFTER_END_INTERVAL_MIN minutes after the end time. Each occurrence
-        //    fires once and past days are never replayed. Done tasks are skipped
-        //    above, so completing a task stops all further reminders.
-        const cfg = getPersonalReminderConfig(userId, t.id);
-        if (cfg) {
-          const occurrences: { at: Date; label: string }[] = [];
-          const start = new Date(cfg.start);
-          if (!isNaN(start.getTime())) {
-            occurrences.push({ at: start, label: "starting now" });
-          }
-          const end = cfg.end ? new Date(cfg.end) : null;
-          if (end && !isNaN(end.getTime())) {
-            occurrences.push({ at: end, label: "due now (end time)" });
-            const gapMin = Math.max(1, Math.floor(cfg.afterEndInterval || AFTER_END_INTERVAL_MIN));
-            for (let i = 1; i <= cfg.afterEndCount; i++) {
-              const occ = new Date(end.getTime() + i * gapMin * 60000);
-              occurrences.push({
-                at: occ,
-                label: `still pending (${i}/${cfg.afterEndCount} after end time)`,
-              });
-            }
-          }
-          for (const o of occurrences) {
-            const occDate = `${o.at.getFullYear()}-${pad2(o.at.getMonth() + 1)}-${pad2(o.at.getDate())}`;
-            if (occDate < today) continue; // don't replay past days
-            if (now < o.at) continue; // not due yet
-            // Dedup by the occurrence's absolute time, so editing the reminder
-            // later never re-fires an occurrence that already happened.
-            fireOnce(
-              `remindedPersonal:${userId}:${t.id}:${o.at.getTime()}`,
-              "🔔 Your reminder!",
-              `"${t.title}" — ${o.label}`
-            );
-          }
-        }
+        // If popups are off/blocked the occurrence is dropped until the next
+        // rebuild (<= 30s), so it is retried but never spins every second.
       }
     };
 
-    check();
-    const iv = setInterval(check, 30000);
-    return () => clearInterval(iv);
+    rebuild();
+    tick();
+
+    // A Web Worker timer is not throttled like page timers in background or
+    // minimized tabs, so popups stay on time. Tick = 1s; rebuild = every 30s.
+    let worker: Worker | null = null;
+    let blobUrl = "";
+    let fallback: ReturnType<typeof setInterval> | null = null;
+    let n = 0;
+    const onTick = () => {
+      n++;
+      if (n % 30 === 0) rebuild();
+      tick();
+    };
+    try {
+      blobUrl = URL.createObjectURL(
+        new Blob(["setInterval(function(){postMessage(1)},1000)"], { type: "text/javascript" })
+      );
+      worker = new Worker(blobUrl);
+      worker.onmessage = onTick;
+    } catch {
+      fallback = setInterval(onTick, 1000);
+    }
+
+    // Laptop wake / tab shown again: rebuild and fire anything already due.
+    const onWake = () => {
+      if (document.visibilityState !== "visible") return;
+      rebuild();
+      tick();
+    };
+    document.addEventListener("visibilitychange", onWake);
+
+    return () => {
+      rebuildRef.current = () => {};
+      worker?.terminate();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      if (fallback) clearInterval(fallback);
+      document.removeEventListener("visibilitychange", onWake);
+    };
   }, [userId]);
 }
