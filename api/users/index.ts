@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "../../lib/db.js";
 import { users } from "../../lib/schema.js";
 import { requireUser } from "../../lib/auth.js";
+import { isAdminUser, isCenterHead, grantsPrivilegedRole } from "../../lib/scope.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -25,6 +26,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!username || !password || !name) {
       return res.status(400).json({ message: "username, password and name are required" });
     }
+    // Only a manager may create users, and only a full admin may create a manager/admin-level account.
+    const admin = isAdminUser(me);
+    if (!admin && !isCenterHead(me)) return res.status(403).json({ message: "Forbidden" });
+    if (!admin && grantsPrivilegedRole(role, department)) {
+      return res.status(403).json({ message: "Forbidden: only an admin can grant a manager-level role" });
+    }
+    if (!admin && center && center !== me.center) {
+      return res.status(403).json({ message: "Forbidden: a Center Head can only add users to their own center" });
+    }
     const hash = await bcrypt.hash(password, 10);
     try {
       const [created] = await db
@@ -37,7 +47,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           email: email || null,
           role: role || "Employee",
           department: department || "General",
-          center: center || null,
+          center: center || (admin ? null : me.center) || null,
           reportsTo: reportsTo ?? null,
         })
         .returning();
